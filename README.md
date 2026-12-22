@@ -7,6 +7,7 @@ An Endless Map File (EMF) editor for Endless Online. EoMap-R pairs a shared Rust
 - **Desktop:** Rust 1.90 or later and Cargo. The desktop editor uses egui and wgpu and requires a graphical environment. Node.js is only needed for the browser build.
 - **Browser:** Node.js 22, npm, Rust 1.88 or later, and the `wasm32-unknown-unknown` Rust target. Local map and graphics workflows require a browser with the File System Access API.
 - **Graphics:** Supply your client’s EGF files from a local graphics folder or a Mapper Service. The editor needs `gfx003.egf`, `gfx004.egf`, `gfx005.egf`, `gfx006.egf`, `gfx007.egf`, and `gfx022.egf`.
+- **Client PUB files for desktop previews and selection:** Supply `dtn001.enf` (NPCs) and `dat001.eif` (items) from the client that matches your maps. The desktop editor uses these catalogs for NPC previews on the map and for NPC and item selection. Sprite art comes from `gfx021.egf` for NPCs and `gfx023.egf` for items.
 
 ## Native desktop
 
@@ -19,7 +20,7 @@ cargo run --release --locked --manifest-path desktop/Cargo.toml -- --gfx /path/t
 
 Both launch arguments are optional. Use **File → Settings** to select a graphics folder, a custom mapper-assets folder, or a Mapper Service. The release binary is built under `desktop/target/release/`.
 
-For NPC and item pickers, choose a PUB folder with `dtn001.enf` and `dat001.eif`. The desktop editor can also discover a `pub/` folder beside the map directory. Sprite previews use `gfx021.egf` for NPCs and `gfx023.egf` for items when those files are available.
+In **File → Settings**, set **PUB folder** to the client folder containing both catalogs. The desktop editor can also discover a `pub/` folder beside the map directory or the client graphics directory.
 
 ## Browser development
 
@@ -52,6 +53,7 @@ In **Settings → Connected Mode**, enable Connected Mode and enter the **Mapper
 ### Hosting a Mapper Service
 
 - Serve the required EGFs at `gfx/` relative to the service URL. For example, `https://mapper.example.com/gfx/gfx003.egf`.
+- For desktop NPC and item previews and selection, also serve the two sprite EGFs at `gfx/gfx021.egf` and `gfx/gfx023.egf`, and the client catalogs at `pub/dtn001.enf` and `pub/dat001.eif`.
 - Serve the contents of [`ui/src/core/assets/bundled/`](ui/src/core/assets/bundled/) at `assets/`, preserving subdirectories such as `specs/` and `entities/`.
 - If the service and the browser editor use different origins, configure the service to allow the editor’s origin through CORS. Use HTTPS for the service when serving the editor over HTTPS.
 - Enable ETags or another HTTP cache validator so browsers can revalidate assets efficiently.
