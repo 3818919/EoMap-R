@@ -1,0 +1,50 @@
+{
+  "name": "eomap-rust",
+  "version": "0.1.0",
+  "productName": "EoMap-R",
+  "description": "EoMap-R with a Rust engine",
+  "scripts": {
+    "start": "npm run start:web",
+    "start:web": "npm run build:engine && webpack-dev-server --config webpack/web/web.js --open",
+    "dist": "npm run dist:web",
+    "dist:web": "npm run build:engine && cross-env NODE_ENV=production webpack --config webpack/web/web.js",
+    "format": "prettier --cache --write **/*.{js,md}",
+    "build:engine": "cargo build --manifest-path ../Cargo.toml --lib --release --target wasm32-unknown-unknown",
+    "dist:dashboard": "npm run dist:web -- --env LEGENDS_SERVER_MODE=true FORCE_CONNECTED_MODE_URL=/map-editor/"
+  },
+  "author": "Jonah Jeleniewski <cirrasbu@hotmail.com>",
+  "license": "MIT",
+  "licenseUrl": "http://www.opensource.org/licenses/mit-license.php",
+  "devDependencies": {
+    "@babel/core": "^7.27.4",
+    "@babel/plugin-proposal-class-properties": "^7.18.6",
+    "@babel/plugin-proposal-decorators": "^7.27.1",
+    "@babel/preset-env": "^7.27.2",
+    "babel-loader": "^10.0.0",
+    "cross-env": "^7.0.3",
+    "css-loader": "^7.1.2",
+    "html-loader": "^5.1.0",
+    "html-webpack-plugin": "^5.6.3",
+    "keep-a-changelog": "^2.6.2",
+    "mini-css-extract-plugin": "^2.9.2",
+    "prettier": "^3.5.3",
+    "supports-color": "^8.1.1",
+    "terser-webpack-plugin": "^5.3.14",
+    "webpack": "^5.99.9",
+    "webpack-cli": "^6.0.1",
+    "webpack-dev-server": "^5.2.2",
+    "webpack-merge": "^6.0.1",
+    "worker-loader": "^3.0.8"
+  },
+  "dependencies": {
+    "@mapbox/shelf-pack": "^3.2.0",
+    "@spectrum-css/table": "^4.0.15",
+    "@spectrum-web-components/bundle": "^0.24.10",
+    "@vscode/codicons": "^0.0.29",
+    "crc-32": "^1.2.2",
+    "eventemitter3": "^5.0.1",
+    "idb-keyval": "^6.2.2",
+    "phaser": "^3.55.2",
+    "windows-1252": "^3.0.4"
+  }
+}

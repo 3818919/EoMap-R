@@ -1,0 +1,33 @@
+# Build output, dependencies, and caches
+/target/
+/desktop/target/
+/dist/
+/ui/dist/
+node_modules
+.prettier-cache
+*.tsbuildinfo
+
+# Local editor, operating system, and debug files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+
+# Local configuration and reference material
+.env
+.env.*
+!.env.example
+/.docs/
+/.agents/
+/.codex/
+/.aws/
+
+# Local client and server data
+*.emf
+*.egf
+*.enf
+*.eif
+*.esf
+*.ecf
