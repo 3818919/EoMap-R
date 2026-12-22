@@ -2,6 +2,8 @@
 
 An Endless Map File (EMF) editor for Endless Online. EoMap-R pairs a shared Rust engine with a native desktop editor and a browser editor built with WebAssembly. Use it to draw isometric maps, edit tile properties, and place warps, signs, NPCs, and items.
 
+![EoMap-R demo showing isometric maps, tile editing, and NPC and item selection](docs/images/eomap-r-demo.gif)
+
 ## Requirements
 
 - **Desktop:** Rust 1.90 or later and Cargo. The desktop editor uses egui and wgpu and requires a graphical environment. Node.js is only needed for the browser build.
