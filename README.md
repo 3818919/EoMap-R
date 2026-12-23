@@ -6,14 +6,16 @@ An Endless Map File (EMF) editor for Endless Online. EoMap-R pairs a shared Rust
 
 ## Requirements
 
-- **Desktop:** Rust 1.90 or later and Cargo. The desktop editor uses egui and wgpu and requires a graphical environment. Node.js is only needed for the browser build.
+- **Desktop:** A graphical environment with a supported graphics driver. Building from source requires Rust 1.90 or later and Cargo.
 - **Browser:** Node.js 22, npm, Rust 1.88 or later, and the `wasm32-unknown-unknown` Rust target. Local map and graphics workflows require a browser with the File System Access API.
 - **Graphics:** Supply your client’s EGF files from a local graphics folder or a Mapper Service. The editor needs `gfx003.egf`, `gfx004.egf`, `gfx005.egf`, `gfx006.egf`, `gfx007.egf`, and `gfx022.egf`.
 - **Client PUB files for desktop previews and selection:** Supply `dtn001.enf` (NPCs) and `dat001.eif` (items) from the client that matches your maps. The desktop editor uses these catalogs for NPC previews on the map and for NPC and item selection. Sprite art comes from `gfx021.egf` for NPCs and `gfx023.egf` for items.
 
 ## Native desktop
 
-Run these commands from the repository root:
+Download the standalone Windows x86-64 executable or Linux x86-64 AppImage from [GitHub Releases](https://github.com/3818919/EoMap-R/releases). On Linux, mark the AppImage executable with `chmod +x EoMap-R-x86_64.AppImage`. If FUSE is unavailable, launch it with `./EoMap-R-x86_64.AppImage --appimage-extract-and-run`.
+
+To build from source, run these commands from the repository root:
 
 ```sh
 cargo build --release --locked --manifest-path desktop/Cargo.toml

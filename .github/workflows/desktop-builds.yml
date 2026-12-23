@@ -1,0 +1,98 @@
+name: Desktop builds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build standalone executable
+        shell: pwsh
+        run: |
+          rustup update stable --no-self-update
+          cargo +stable build --locked --release --manifest-path desktop/Cargo.toml --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory dist
+          Copy-Item desktop/target/x86_64-pc-windows-msvc/release/eomap-desktop.exe dist/EoMap-R.exe
+          $details = (Get-Item dist/EoMap-R.exe).VersionInfo
+          if ($details.ProductName -ne 'EoMap-R' -or $details.CompanyName -ne 'Vexx') {
+            throw 'The executable is missing its product or author information.'
+          }
+          $llvm = Join-Path $env:ProgramFiles 'LLVM/bin/llvm-readobj.exe'
+          $resources = & $llvm --coff-resources dist/EoMap-R.exe
+          if ($LASTEXITCODE -ne 0 -or -not ($resources -match 'GROUP_ICON')) {
+            throw 'The executable is missing its application icon.'
+          }
+          $imports = & $llvm --coff-imports dist/EoMap-R.exe
+          if ($LASTEXITCODE -ne 0 -or ($imports -match '(?i)Name: (vcruntime|msvcp|libgcc|libwinpthread|dxcompiler)')) {
+            throw 'The executable imports a redistributable DLL.'
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: EoMap-R-windows-x86_64
+          path: dist/EoMap-R.exe
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build Linux executable
+        run: |
+          rustup update stable --no-self-update
+          cargo +stable build --locked --release --manifest-path desktop/Cargo.toml
+      - name: Package AppImage
+        run: |
+          tools_dir="$RUNNER_TEMP/appimage-tools"
+          mkdir -p "$tools_dir"
+          curl --fail --location --retry 3 https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage -o "$tools_dir/appimagetool"
+          curl --fail --location --retry 3 https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64 -o "$tools_dir/runtime-x86_64"
+          (cd "$tools_dir" && sha256sum --check <<'CHECKSUMS'
+          ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool
+          2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  runtime-x86_64
+          CHECKSUMS
+          )
+          chmod +x "$tools_dir/appimagetool"
+
+          app_dir="$RUNNER_TEMP/EoMap-R.AppDir"
+          app_id=info.vexx.eomap-r
+          install -Dm755 desktop/target/release/eomap-desktop "$app_dir/usr/bin/eomap-r"
+          install -Dm644 "desktop/linux/$app_id.desktop" "$app_dir/$app_id.desktop"
+          install -Dm644 "desktop/linux/$app_id.metainfo.xml" "$app_dir/usr/share/metainfo/$app_id.metainfo.xml"
+          install -Dm644 desktop/assets/crescent-moon.png "$app_dir/$app_id.png"
+          notices="$app_dir/usr/share/licenses/eomap-r"
+          install -Dm644 LICENSE "$notices/LICENSE"
+          install -Dm644 ui/LICENSE "$notices/LICENSE-eomap-js"
+          install -m644 desktop/assets/LICENSE-{CODICONS,SPECTRUM} "$notices/"
+          ln -s usr/bin/eomap-r "$app_dir/AppRun"
+
+          mkdir -p dist
+          ARCH=x86_64 "$tools_dir/appimagetool" --appimage-extract-and-run --runtime-file "$tools_dir/runtime-x86_64" "$app_dir" dist/EoMap-R-x86_64.AppImage
+      - name: Launch the packaged editor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth xdotool mesa-vulkan-drivers libvulkan1
+          app_image="$PWD/dist/EoMap-R-x86_64.AppImage"
+          cd "$(mktemp -d)"
+          xvfb-run -a bash -euc '
+            export XDG_CONFIG_HOME="$PWD/config"
+            export XDG_RUNTIME_DIR="$PWD/runtime"
+            install -d -m700 "$XDG_RUNTIME_DIR"
+            "$1" --appimage-extract-and-run > app.log 2>&1 &
+            app_pid=$!
+            trap "kill $app_pid 2>/dev/null || true; wait $app_pid || true; cat app.log" EXIT
+            timeout 45 xdotool search --sync --onlyvisible --name "^EoMap-R$"
+            kill -0 "$app_pid"
+          ' bash "$app_image"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: EoMap-R-linux-x86_64
+          path: dist/EoMap-R-x86_64.AppImage
+          if-no-files-found: error

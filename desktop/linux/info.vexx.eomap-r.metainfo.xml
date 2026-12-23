@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>info.vexx.eomap-r</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>EoMap-R</name>
+  <summary>Edit Endless Map Files</summary>
+  <developer id="info.vexx">
+    <name>Vexx</name>
+  </developer>
+  <description>
+    <p>Draw isometric maps, edit tile properties, and place warps, signs, NPCs, and items.</p>
+  </description>
+  <launchable type="desktop-id">info.vexx.eomap-r.desktop</launchable>
+</component>

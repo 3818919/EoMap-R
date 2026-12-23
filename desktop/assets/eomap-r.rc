@@ -1,0 +1,32 @@
+1 ICON "assets/crescent-moon.ico"
+
+1 VERSIONINFO
+FILEVERSION EOMAP_VERSION_PARTS
+PRODUCTVERSION EOMAP_VERSION_PARTS
+FILEOS 0x00040004
+FILETYPE 0x00000001
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", EOMAP_AUTHOR
+            VALUE "FileDescription", "EoMap-R"
+            VALUE "FileVersion", EOMAP_VERSION
+            VALUE "InternalName", "EoMap-R"
+            VALUE "LegalCopyright", "Copyright (c) 2026 " EOMAP_AUTHOR
+            VALUE "OriginalFilename", "EoMap-R.exe"
+            VALUE "ProductName", "EoMap-R"
+            VALUE "ProductVersion", EOMAP_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
+
+101 RCDATA "../LICENSE"
+102 RCDATA "../ui/LICENSE"
+103 RCDATA "assets/LICENSE-CODICONS"
+104 RCDATA "assets/LICENSE-SPECTRUM"

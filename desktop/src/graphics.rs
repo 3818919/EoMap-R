@@ -67,7 +67,7 @@ impl Source {
             let dir = self
                 .directory
                 .as_ref()
-                .ok_or("Choose the Legends graphics folder.")?;
+                .ok_or("Choose your client graphics folder.")?;
             fs::read(dir.join(file)).map_err(|err| err.to_string())
         }
     }

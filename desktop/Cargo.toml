@@ -3,7 +3,11 @@ name = "eomap-desktop"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+authors = ["Vexx"]
 description = "Native EoMap-R editor"
+
+[build-dependencies]
+embed-resource = "3.0"
 
 [dependencies]
 eomap-rust = { path = ".." }

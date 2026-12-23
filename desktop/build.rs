@@ -1,6 +1,34 @@
 use std::{env, fs, path::PathBuf};
 
 fn main() {
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        let version = env!("CARGO_PKG_VERSION");
+        let version_parts = concat!(
+            env!("CARGO_PKG_VERSION_MAJOR"),
+            ",",
+            env!("CARGO_PKG_VERSION_MINOR"),
+            ",",
+            env!("CARGO_PKG_VERSION_PATCH"),
+            ",0"
+        );
+        println!("cargo:rerun-if-changed=assets/eomap-r.rc");
+        println!("cargo:rerun-if-changed=assets/crescent-moon.ico");
+        println!("cargo:rerun-if-changed=../LICENSE");
+        println!("cargo:rerun-if-changed=../ui/LICENSE");
+        println!("cargo:rerun-if-changed=assets/LICENSE-CODICONS");
+        println!("cargo:rerun-if-changed=assets/LICENSE-SPECTRUM");
+        embed_resource::compile(
+            "assets/eomap-r.rc",
+            &[
+                format!("EOMAP_VERSION=\"{version}\""),
+                format!("EOMAP_VERSION_PARTS={version_parts}"),
+                format!("EOMAP_AUTHOR=\"{}\"", env!("CARGO_PKG_AUTHORS")),
+            ],
+        )
+        .manifest_required()
+        .expect("compile EoMap-R Windows resources");
+    }
+
     let assets = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap())
         .join("../ui/src/core/assets/bundled");
     let mut output =

@@ -1,3 +1,5 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod benchmark;
 mod document;
 mod entity_dialog;
@@ -234,6 +236,7 @@ fn main() -> eframe::Result {
             renderer: eframe::Renderer::Wgpu,
             viewport: egui::ViewportBuilder::default()
                 .with_icon(icon)
+                .with_app_id("info.vexx.eomap-r")
                 .with_inner_size([1280.0, 900.0])
                 .with_min_inner_size([600.0, 420.0]),
             ..Default::default()
@@ -258,14 +261,6 @@ impl Desktop {
         if let Some(path) = options.graphics {
             preferences.graphics.directory = Some(path);
             preferences.graphics.connected = false;
-        } else if preferences.graphics.directory.is_none() {
-            preferences.graphics.directory = [
-                PathBuf::from("eo_glass/game_client_files/gfx"),
-                PathBuf::from("../../eo_glass/game_client_files/gfx"),
-                PathBuf::from("../../../eo_glass/game_client_files/gfx"),
-            ]
-            .into_iter()
-            .find(|path| path.join("gfx003.egf").is_file());
         }
         let eyedropper_icon = load_icon(
             &cc.egui_ctx,
@@ -524,7 +519,15 @@ impl Desktop {
     }
 
     fn new_window(&mut self) {
-        let child = env::current_exe().and_then(|executable| {
+        let executable = if cfg!(target_os = "linux") {
+            // Use the AppImage launcher to give the new window its own mount lifetime.
+            env::var_os("APPIMAGE")
+                .map(PathBuf::from)
+                .map_or_else(env::current_exe, Ok)
+        } else {
+            env::current_exe()
+        };
+        let child = executable.and_then(|executable| {
             let mut command = std::process::Command::new(executable);
             let graphics = &self.preferences.graphics;
             if !graphics.connected
@@ -1801,7 +1804,7 @@ impl Desktop {
                 Dialog::About => {
                     ui.vertical_centered(|ui| {
                         ui.label("A rust powered map editor for Endless Online");
-                        ui.label("Created by Vexx");
+                        ui.label(concat!("Created by ", env!("CARGO_PKG_AUTHORS")));
                         ui.hyperlink("https://vexx.info");
                     });
                     ui.add_space(8.);

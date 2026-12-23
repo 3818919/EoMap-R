@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=EoMap-R
+Comment=Edit Endless Map Files
+Exec=eomap-r %f
+Icon=info.vexx.eomap-r
+Categories=Graphics;
+Terminal=false
+StartupWMClass=info.vexx.eomap-r
