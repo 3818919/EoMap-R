@@ -98,7 +98,14 @@ jobs:
             trap "kill $app_pid 2>/dev/null || true; wait $app_pid || true; cat app.log" EXIT
             for attempt in {1..45}; do
               kill -0 "$app_pid"
-              if xdotool search --onlyvisible --name "^EoMap-R$"; then
+              if window=$(xdotool search --onlyvisible --name "^EoMap-R$"); then
+                break
+              fi
+              sleep 1
+            done
+            xdotool windowfocus "$window" key --clearmodifiers ctrl+shift+n
+            for attempt in {1..30}; do
+              if [ "$(xdotool search --onlyvisible --name "^EoMap-R$" | wc -l)" -eq 2 ]; then
                 exit 0
               fi
               sleep 1

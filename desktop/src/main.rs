@@ -519,16 +519,18 @@ impl Desktop {
     }
 
     fn new_window(&mut self) {
-        let executable = if cfg!(target_os = "linux") {
-            // Use the AppImage launcher to give the new window its own mount lifetime.
-            env::var_os("APPIMAGE")
-                .map(PathBuf::from)
-                .map_or_else(env::current_exe, Ok)
-        } else {
-            env::current_exe()
-        };
-        let child = executable.and_then(|executable| {
-            let mut command = std::process::Command::new(executable);
+        let child = (|| {
+            let mut command = if let Some(app_dir) = env::var_os("APPDIR")
+                && cfg!(target_os = "linux")
+                && env::var_os("APPIMAGE").is_some()
+            {
+                let mut launcher =
+                    std::process::Command::new(PathBuf::from(app_dir).join("AppRun"));
+                launcher.env("EOMAP_APPIMAGE_NEW_WINDOW", "1");
+                launcher
+            } else {
+                std::process::Command::new(env::current_exe()?)
+            };
             let graphics = &self.preferences.graphics;
             if !graphics.connected
                 && let Some(path) = &graphics.directory
@@ -536,7 +538,7 @@ impl Desktop {
                 command.arg("--gfx").arg(path);
             }
             command.spawn()
-        });
+        })();
         match child {
             Ok(mut child) => {
                 std::thread::spawn(move || child.wait());

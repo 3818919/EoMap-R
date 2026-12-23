@@ -2,5 +2,20 @@
 set -eu
 
 app_dir=${APPDIR:-$(dirname -- "$(readlink -f -- "$0")")}
+
+if [ "${EOMAP_APPIMAGE_NEW_WINDOW:-}" = 1 ]; then
+    unset EOMAP_APPIMAGE_NEW_WINDOW
+    case "${app_dir##*/}" in
+        appimage_extracted_*)
+            # Give the new window a separate extraction that outlives this window.
+            scratch_dir=$(mktemp -d /tmp/eomap-r.XXXXXXXXXX)
+            trap 'rmdir "$scratch_dir"' EXIT
+            TMPDIR="$scratch_dir" "$APPIMAGE" --appimage-extract-and-run "$@"
+            exit
+            ;;
+        *) exec "$APPIMAGE" "$@" ;;
+    esac
+fi
+
 export LD_LIBRARY_PATH="$app_dir/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$app_dir/usr/bin/eomap-r" "$@"
