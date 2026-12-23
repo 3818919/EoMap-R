@@ -12,4 +12,5 @@
     <p>Draw isometric maps, edit tile properties, and place warps, signs, NPCs, and items.</p>
   </description>
   <launchable type="desktop-id">info.vexx.eomap-r.desktop</launchable>
+  <url type="homepage">https://github.com/3818919/EoMap-R</url>
 </component>

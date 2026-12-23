@@ -44,6 +44,10 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install packaging and launch-test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-x11-0 libxkbcommon0 libxcb-xkb1 xvfb xauth xdotool mesa-vulkan-drivers libvulkan1
       - name: Build Linux executable
         run: |
           rustup update stable --no-self-update
@@ -64,21 +68,25 @@ jobs:
           app_dir="$RUNNER_TEMP/EoMap-R.AppDir"
           app_id=info.vexx.eomap-r
           install -Dm755 desktop/target/release/eomap-desktop "$app_dir/usr/bin/eomap-r"
+          install -Dm755 desktop/linux/AppRun "$app_dir/AppRun"
           install -Dm644 "desktop/linux/$app_id.desktop" "$app_dir/$app_id.desktop"
-          install -Dm644 "desktop/linux/$app_id.metainfo.xml" "$app_dir/usr/share/metainfo/$app_id.metainfo.xml"
+          install -Dm644 "desktop/linux/$app_id.metainfo.xml" "$app_dir/usr/share/metainfo/$app_id.appdata.xml"
           install -Dm644 desktop/assets/crescent-moon.png "$app_dir/$app_id.png"
           notices="$app_dir/usr/share/licenses/eomap-r"
           install -Dm644 LICENSE "$notices/LICENSE"
           install -Dm644 ui/LICENSE "$notices/LICENSE-eomap-js"
           install -m644 desktop/assets/LICENSE-{CODICONS,SPECTRUM} "$notices/"
-          ln -s usr/bin/eomap-r "$app_dir/AppRun"
+          # winit loads XKB at runtime, so it does not show up in the editor's ELF dependencies.
+          install -d "$app_dir/usr/lib"
+          install -m644 "/usr/lib/x86_64-linux-gnu/libxkbcommon.so.0" "/usr/lib/x86_64-linux-gnu/libxkbcommon-x11.so.0" "/usr/lib/x86_64-linux-gnu/libxcb-xkb.so.1" "$app_dir/usr/lib/"
+          for package in libxkbcommon0 libxkbcommon-x11-0 libxcb-xkb1; do
+            install -Dm644 "/usr/share/doc/$package/copyright" "$app_dir/usr/share/licenses/$package/copyright"
+          done
 
           mkdir -p dist
           ARCH=x86_64 "$tools_dir/appimagetool" --appimage-extract-and-run --runtime-file "$tools_dir/runtime-x86_64" "$app_dir" dist/EoMap-R-x86_64.AppImage
       - name: Launch the packaged editor
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth xdotool mesa-vulkan-drivers libvulkan1
           app_image="$PWD/dist/EoMap-R-x86_64.AppImage"
           cd "$(mktemp -d)"
           xvfb-run -a bash -euc '
@@ -88,8 +96,14 @@ jobs:
             "$1" --appimage-extract-and-run > app.log 2>&1 &
             app_pid=$!
             trap "kill $app_pid 2>/dev/null || true; wait $app_pid || true; cat app.log" EXIT
-            timeout 45 xdotool search --sync --onlyvisible --name "^EoMap-R$"
-            kill -0 "$app_pid"
+            for attempt in {1..45}; do
+              kill -0 "$app_pid"
+              if xdotool search --onlyvisible --name "^EoMap-R$"; then
+                exit 0
+              fi
+              sleep 1
+            done
+            exit 1
           ' bash "$app_image"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
